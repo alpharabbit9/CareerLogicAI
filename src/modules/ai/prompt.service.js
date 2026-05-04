@@ -76,3 +76,87 @@ OUTPUT FORMAT (STRICT JSON):
 }
 `;
 };
+
+
+export const buildATSAnalysisPrompt = (
+  resume,
+  jobDescription
+) => {
+  const experienceText = resume.experience
+    .map((exp) => {
+      return `
+Company: ${exp.company}
+Role: ${exp.position}
+${(exp.bullets || []).join("\n")}
+`;
+    })
+    .join("\n");
+
+  return `
+You are an ATS (Applicant Tracking System) expert.
+
+Analyze how well this resume matches the job description.
+
+JOB DESCRIPTION:
+${jobDescription}
+
+RESUME:
+Summary:
+${resume.summary}
+
+Experience:
+${experienceText}
+
+---
+
+RETURN STRICT JSON:
+
+{
+  "score": number (0-100),
+  "missingKeywords": ["keyword1", "keyword2"],
+  "strengths": ["point1", "point2"],
+  "improvements": ["point1", "point2"]
+}
+
+IMPORTANT:
+- Only JSON
+- No explanation
+- No markdown
+`;
+};
+
+
+
+export const buildResumeParserPrompt = (
+  text
+) => {
+  return `
+You are an expert resume parser.
+
+Extract structured information from the resume.
+
+RESUME TEXT:
+${text}
+
+---
+
+RETURN STRICT JSON:
+
+{
+  "title": "string",
+  "summary": "string",
+  "experience": [
+    {
+      "company": "string",
+      "position": "string",
+      "bullets": ["string"]
+    }
+  ]
+}
+
+IMPORTANT:
+- Only JSON
+- No explanation
+- No markdown
+`;
+};
