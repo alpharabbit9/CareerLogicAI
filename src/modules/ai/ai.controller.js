@@ -34,7 +34,7 @@ export const generateSummary =
 
 
 
-  export const tailorResume =
+export const tailorResume =
   asyncHandler(async (req, res) => {
     const { resumeId, jobDescription } =
       req.body;
@@ -53,7 +53,7 @@ export const generateSummary =
   });
 
 
-  export const applyTailor =
+export const applyTailor =
   asyncHandler(async (req, res) => {
     const updated =
       await applyTailorService(
@@ -67,7 +67,7 @@ export const generateSummary =
     });
   });
 
-  export const analyzeResume =
+export const analyzeResume =
   asyncHandler(async (req, res) => {
     const { resumeId, jobDescription } =
       req.body;
@@ -86,7 +86,7 @@ export const generateSummary =
   });
 
 
-  export const fullAnalysis =
+export const fullAnalysis =
   asyncHandler(async (req, res) => {
     const { resumeId, jobDescription } =
       req.body;
@@ -105,7 +105,7 @@ export const generateSummary =
   });
 
 
-  export const uploadResume = asyncHandler(
+export const uploadResume = asyncHandler(
   async (req, res) => {
     if (!req.file) {
       return res.status(400).json({
@@ -118,13 +118,50 @@ export const generateSummary =
     const data = await pdfParse(req.file.buffer);
     const text = data.text;
 
+    // 🔥 LIMIT INPUT SIZE
+    const MAX_CHARS = 6000;
+
+    const trimmedText =
+      text.length > MAX_CHARS
+        ? text.slice(0, MAX_CHARS)
+        : text;
+
     // 2. Send to AI
-    const parsed =
-      await parseResumeWithAI(text);
+    const parsed = await parseResumeWithAI(trimmedText);
 
     res.status(200).json({
       success: true,
       data: parsed,
+    });
+  }
+);
+
+
+
+export const createFromUpload = asyncHandler(
+  async (req, res) => {
+    const {
+      title,
+      summary,
+      experience,
+      skills,
+      education,
+      projects,
+    } = req.body;
+
+    const resume = await Resume.create({
+      userId: req.user.userId,
+      title: title || "Uploaded Resume",
+      summary,
+      experience,
+      skills,
+      education,
+      projects,
+    });
+
+    res.status(201).json({
+      success: true,
+      data: resume,
     });
   }
 );

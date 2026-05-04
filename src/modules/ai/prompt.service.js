@@ -127,9 +127,7 @@ IMPORTANT:
 
 
 
-export const buildResumeParserPrompt = (
-  text
-) => {
+export const buildResumeParserPrompt = (text) => {
   return `
 You are an expert resume parser.
 
@@ -145,18 +143,50 @@ RETURN STRICT JSON:
 {
   "title": "string",
   "summary": "string",
+
+  "skills": [
+    { "name": "string", "level": "string" }
+  ],
+
   "experience": [
     {
       "company": "string",
       "position": "string",
+      "bullets": ["string"],
+      "skillsUsed": ["string"]
+    }
+  ],
+
+  "education": [
+    {
+      "institution": "string",
+      "degree": "string",
+      "fieldOfStudy": "string"
+    }
+  ],
+
+  "projects": [
+    {
+      "name": "string",
+      "description": "string",
+      "technologies": ["string"],
       "bullets": ["string"]
     }
   ]
 }
 
+Keep the response concise. Limit bullets to max 5 per experience.
+
 IMPORTANT:
 - Only JSON
 - No explanation
-- No markdown
+- Keep response concise
+
+LIMITS:
+- Max 8 skills
+- Max 2 experiences
+- Max 4 bullets per experience
+- Max 2 projects
+- Keep descriptions short (1 line)
 `;
 };

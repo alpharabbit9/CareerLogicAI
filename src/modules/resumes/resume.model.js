@@ -2,54 +2,48 @@ import mongoose from "mongoose";
 
 const experienceSchema = new mongoose.Schema({
   company: String,
-
   position: String,
-
   location: String,
-
   startDate: String,
-
   endDate: String,
-
   currentlyWorking: Boolean,
-
-  bullets: [String],
-
-  skillsUsed: [String],
+  bullets: {
+    type: [String],
+    default: [],
+  },
+  skillsUsed: {
+    type: [String],
+    default: [],
+  },
 });
 
 const educationSchema = new mongoose.Schema({
   institution: String,
-
   degree: String,
-
   fieldOfStudy: String,
-
   startDate: String,
-
   endDate: String,
-
   cgpa: String,
 });
 
 const projectSchema = new mongoose.Schema({
-  title: String,
-
+  name: String, // 🔥 changed from title → name
   description: String,
-
-  technologies: [String],
-
+  technologies: {
+    type: [String],
+    default: [],
+  },
   githubLink: String,
-
   liveLink: String,
-
-  bullets: [String],
+  bullets: {
+    type: [String],
+    default: [],
+  },
 });
 
 const skillSchema = new mongoose.Schema({
   name: String,
-
-  level: String,
+  level: String, // beginner/intermediate/advanced
 });
 
 const resumeSchema = new mongoose.Schema(
@@ -72,47 +66,60 @@ const resumeSchema = new mongoose.Schema(
 
     personalInfo: {
       fullName: String,
-
       email: String,
-
       phone: String,
-
       location: String,
-
       linkedin: String,
-
       github: String,
-
       portfolio: String,
     },
 
-    summary: {
-      type: String,
+    summary: String,
+
+    experience: {
+      type: [experienceSchema],
+      default: [],
     },
 
-    experience: [experienceSchema],
+    education: {
+      type: [educationSchema],
+      default: [],
+    },
 
-    education: [educationSchema],
+    projects: {
+      type: [projectSchema],
+      default: [],
+    },
 
-    projects: [projectSchema],
+    skills: {
+      type: [skillSchema],
+      default: [],
+    },
 
-    skills: [skillSchema],
+    certifications: {
+      type: [String],
+      default: [],
+    },
 
-    certifications: [String],
-
-    languages: [String],
+    languages: {
+      type: [String],
+      default: [],
+    },
 
     atsData: {
       score: Number,
-
-      missingKeywords: [String],
-
-      matchedKeywords: [String],
+      missingKeywords: {
+        type: [String],
+        default: [],
+      },
+      matchedKeywords: {
+        type: [String],
+        default: [],
+      },
     },
 
     aiMetadata: {
       lastGeneratedAt: Date,
-
       aiVersion: String,
     },
   },
@@ -121,9 +128,6 @@ const resumeSchema = new mongoose.Schema(
   }
 );
 
-const Resume = mongoose.model(
-  "Resume",
-  resumeSchema
-);
+const Resume = mongoose.model("Resume", resumeSchema);
 
 export default Resume;

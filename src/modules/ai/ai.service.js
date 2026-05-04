@@ -5,25 +5,36 @@ import Resume from "../resumes/resume.model.js";
 /**
  * Utility: Extract and parse JSON safely from AI response
  */
-const extractJSON = (text) => {
+export const extractJSON = (text) => {
   try {
-    // Remove markdown wrappers like ```json ```
+    // Remove markdown
     const cleaned = text
       .replace(/```json/g, "")
       .replace(/```/g, "")
       .trim();
 
-    // Extract JSON block
-    const match = cleaned.match(/\{[\s\S]*\}/);
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
 
-    if (!match) {
-      throw new Error("No JSON found in AI response");
+    if (start === -1 || end === -1) {
+      throw new Error("No JSON found");
     }
 
-    return JSON.parse(match[0]);
+    const jsonString = cleaned.slice(start, end + 1);
+
+    return JSON.parse(jsonString);
   } catch (err) {
     console.error("❌ RAW AI RESPONSE:\n", text);
-    throw new Error("AI response parsing failed");
+
+    // 🔥 FALLBACK (VERY IMPORTANT)
+    return {
+      title: "Parsed Resume",
+      summary: "",
+      skills: [],
+      experience: [],
+      education: [],
+      projects: [],
+    };
   }
 };
 
@@ -283,7 +294,7 @@ export const parseResumeWithAI = async (
         },
       ],
       temperature: 0.2,
-      max_tokens: 1000,
+      max_tokens: 1500,
     });
 
   const raw =

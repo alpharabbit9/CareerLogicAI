@@ -1,7 +1,7 @@
 import express from "express";
 import authMiddleware from "../../middleware/auth.middleware.js";
 import upload from "../../middleware/upload.middleware.js";
-import { uploadResume } from "./ai.controller.js";
+import { createFromUpload, uploadResume } from "./ai.controller.js";
 
 import {
   analyzeResume,
@@ -44,6 +44,12 @@ router.post(
   "/upload-resume",
   upload.single("resume"),
   uploadResume
+);
+
+
+router.post(
+  "/from-upload",
+  createFromUpload
 );
 
 export default router;
